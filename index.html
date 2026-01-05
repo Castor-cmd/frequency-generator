@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Frequency Generator</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #141e30;
+        background: linear-gradient(135deg, #2c5364, #203a43, #0f2027);
+        color: white;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+    }
+
+    .card {
+        background: rgba(0,0,0,0.5);
+        padding: 30px;
+        width: 320px;
+        border-radius: 14px;
+        text-align: center;
+    }
+
+    h2 {
+        margin-bottom: 20px;
+    }
+
+    input, button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 12px;
+        border-radius: 8px;
+        border: none;
+        font-size: 16px;
+    }
+
+    button {
+        background: #00c6ff;
+        color: black;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #00a4d4;
+    }
+
+    .info {
+        margin-top: 15px;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Frequency Generator</h2>
+
+    <label>Frequency (Hz)</label>
+    <input type="number" id="freqInput" placeholder="Enter frequency, e.g., 440">
+
+    <button id="generateBtn">Generate Sound</button>
+
+    <div class="info" id="status">Enter a frequency and click Generate</div>
+</div>
+
+<script>
+let audioContext;
+let oscillator;
+let isPlaying = false;
+
+const freqInput = document.getElementById("freqInput");
+const generateBtn = document.getElementById("generateBtn");
+const status = document.getElementById("status");
+
+generateBtn.addEventListener("click", () => {
+    const freq = Number(freqInput.value);
+
+    if (freq <= 0 || isNaN(freq)) {
+        status.innerText = "Please enter a valid frequency (Hz).";
+        return;
+    }
+
+    if (!isPlaying) {
+        // start sound
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        oscillator = audioContext.createOscillator();
+        oscillator.type = "sine";
+        oscillator.frequency.value = freq;
+
+        oscillator.connect(audioContext.destination);
+        oscillator.start();
+
+        generateBtn.innerText = "Stop Sound";
+        status.innerText = "Playing: " + freq + " Hz";
+        isPlaying = true;
+    } else {
+        // stop sound
+        oscillator.stop();
+        audioContext.close();
+
+        generateBtn.innerText = "Generate Sound";
+        status.innerText = "Sound stopped";
+        isPlaying = false;
+    }
+});
+</script>
+
+</body>
+</html>
